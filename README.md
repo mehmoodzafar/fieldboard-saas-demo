@@ -4,6 +4,8 @@ A small multi-tenant SaaS for field service companies. A job, its slot on the sc
 
 **Self-made portfolio project by Mehmood Zafar. Not client work. Every company, person, job and price in it is invented.**
 
+**[Open the live demo](https://mehmoodzafar.github.io/fieldboard-saas-demo/)**
+
 ![The board](shots/desktop-board.png)
 
 ## What it does
@@ -61,7 +63,7 @@ npm run check      # typecheck, lint, tests, both builds, browser tests
 | Command | What it covers | Last result, 22 Dec 2026 |
 | --- | --- | --- |
 | `npm test` | Reads and writes across companies, by raw SQL as the app role and through the operations. Roles. Double booking. Clock changes in 5 zones, compared with Postgres. Forged, expired, edited, repeated and out-of-order Stripe events. Plan limits. Sign-up, login limit, invites. Raw SQL that tries to change its own role. | 75 passed |
-| `npm run test:pg` | The migration script and the `pg` driver over a real connection, with PGlite answering. One check needs a real server and is skipped without one: that the two logins cannot swap roles. | 4 passed, 1 skipped |
+| `npm run test:pg` | The migration script and the `pg` driver over a real connection, with PGlite answering. One check needs a real server and is skipped without one: that the two logins cannot swap roles. | 4 passed, 1 skipped here. On GitHub, against Postgres 18: 5 passed |
 | `npm run e2e` | Built server in Chrome: drag, keyboard, tickets, billing, invite, 375 px phone. HTTP: other company's ids, CSRF, foreign origin, login limit, webhook. Static demo from a sub-folder with no outside request. | 14 passed |
 
 I also broke the code on purpose in seven places (no company check in the job policy, no overlap rule, no repeat check, old subscription wins, no skipped-hour check, one login for both roles, temporary tables allowed). The tests failed each time.
@@ -69,11 +71,11 @@ I also broke the code on purpose in seven places (no company check in the job po
 ## What is not real, or not tested
 
 - **No real Stripe account was ever connected.** Checkout and the customer portal are stand-in pages. The code that talks to Stripe ran only against canned answers.
-- **It has never run on hosted Postgres, Supabase or Neon.** The SQL is written to be portable, but only PGlite has run it.
-- **The two separate logins were never tried on a real server.** PGlite has one connection, so there the split is made by switching the session's user, and the functions that could switch it back are locked.
+- **It has never run on hosted Postgres, Supabase or Neon.** The SQL has run on PGlite and, in the GitHub tests, on a plain Postgres 18 server.
+- **The two separate logins were tried on a real server only in the GitHub tests** (Postgres 18, first passed 22 Dec 2026). PGlite has one connection, so there the split is made by switching the session's user, and the functions that could switch it back are locked.
 - **PGlite runs one query at a time.** The tests prove the double booking rule, not behaviour under real parallel load.
-- **The GitHub Actions file has never run.** It includes a job against a real Postgres server that would close the two gaps above.
-- **Not deployed anywhere, no real users, no load test, no outside security review.**
+- **The GitHub tests are small.** They run the driver, migration and login checks on Postgres 18, not a load test.
+- **The server version is not deployed; the live link runs in your browser with sample data. No real users, no load test, no outside security review.**
 - No email is sent. An invite is a link the owner copies. There is no password reset.
 - Two checkout pages left open in two tabs can both be paid, which starts two subscriptions. Before real use, turn on Stripe's limit of one subscription per customer, and test it.
 - Refunds, disputes and fraud warnings from Stripe are not handled.
