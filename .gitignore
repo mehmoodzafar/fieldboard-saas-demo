@@ -1,0 +1,13 @@
+node_modules/
+.next/
+demo-dist/
+.data/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+
+# private notes
+PROOF.md
